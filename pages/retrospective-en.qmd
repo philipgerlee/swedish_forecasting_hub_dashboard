@@ -18,6 +18,7 @@ Each forecast was recreated using only the information available on its forecast
 <select id="forecast-reference-date" class="form-select" disabled></select>
 </div>
 </div>
+<button id="forecast-download" type="button" class="btn btn-outline-primary" disabled>Download data and forecasts (CSV)</button>
 <div class="forecast-model-controls" aria-label="Select models">
 <div class="forecast-model-heading">
 <strong>Forecasts shown</strong>
@@ -42,5 +43,5 @@ Each forecast was recreated using only the information available on its forecast
 The black line shows the frozen observed values. The point-model lines show horizons 0–3 from the selected forecast date. The QRA median is shown as a dark-blue line, with uncertainty represented by three shaded intervals.
 
 ```{=html}
-<script type="module" src="resources/forecast-view.js?v=20261118-1"></script>
+<script type="module" src="resources/forecast-view.js?v=20261216-1"></script>
 ```
