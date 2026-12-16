@@ -20,6 +20,7 @@ Vyn visar de punktprognoser som har publicerats för innevarande säsong och en 
 <select id="forecast-reference-date" class="form-select" disabled></select>
 </div>
 </div>
+<button id="forecast-download" type="button" class="btn btn-outline-primary" disabled>Ladda ner data och prognoser (CSV)</button>
 <div class="forecast-model-controls" aria-label="Välj modeller">
 <div class="forecast-model-heading">
 <strong>Prognoser som visas</strong>
@@ -46,5 +47,5 @@ QRA:n anpassas till de komponentmodeller som finns för den valda omgången. Ant
 Senast publicerad målserie finns i [hubbens datafil](https://github.com/philipgerlee/swedish_forecasting_hub/blob/main/target-data/time-series.csv).
 
 ```{=html}
-<script type="module" src="resources/forecast-view.js?v=20261118-1"></script>
+<script type="module" src="resources/forecast-view.js?v=20261216-1"></script>
 ```

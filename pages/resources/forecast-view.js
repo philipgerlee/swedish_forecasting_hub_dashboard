@@ -92,6 +92,44 @@ function parseCsv(text) {
     .map((values) => Object.fromEntries(headers.map((header, index) => [header, values[index]])));
 }
 
+function forecastDownloadCsv(referenceDate, pointRows, qraRows, outcomeRows) {
+  const columns = [
+    "row_type", "reference_date", "target_end_date", "target", "horizon",
+    "location", "location_name", "model_id", "output_type", "output_type_id",
+    "value", "status", "data_version", "official_release_time"
+  ];
+  const isSelectedForecast = (row) =>
+    row.reference_date === referenceDate && /^[0-3]$/.test(row.horizon);
+  const target = "weekly incident influenza cases";
+  const observations = outcomeRows
+    .filter((row) => {
+      const date = row.target_end_date || row.date;
+      // The reference week is horizon 0. Its outcome is reported after the forecast.
+      return date && date < referenceDate &&
+        (!row.official_release_time || row.official_release_time.slice(0, 10) <= referenceDate);
+    })
+    .map((row) => ({
+      ...row, row_type: "observation", reference_date: referenceDate,
+      target_end_date: row.target_end_date || row.date, target
+    }));
+  const points = pointRows.filter(isSelectedForecast).map((row) => ({
+    ...row, row_type: "forecast", output_type: row.output_type || "mean",
+    value: row.forecast_value
+  }));
+  const quantiles = qraRows.filter(isSelectedForecast).map((row) => ({
+    ...row, row_type: "forecast", model_id: "hub-qra"
+  }));
+  const escapeCell = (value) => {
+    const cell = String(value ?? "");
+    return /[",\r\n]/.test(cell) ? `"${cell.replaceAll('"', '""')}"` : cell;
+  };
+  return [
+    columns.join(","),
+    ...[...observations, ...points, ...quantiles].map((row) =>
+      columns.map((column) => escapeCell(row[column])).join(","))
+  ].join("\r\n") + "\r\n";
+}
+
 function isoWeek(dateString) {
   const value = new Date(`${dateString}T00:00:00Z`);
   value.setUTCDate(value.getUTCDate() + 4 - (value.getUTCDay() || 7));
@@ -196,10 +234,23 @@ async function initializeForecastView() {
     const earlierButton = document.querySelector("#forecast-date-earlier");
     const laterButton = document.querySelector("#forecast-date-later");
     const datePosition = document.querySelector("#forecast-date-position");
+    const downloadButton = document.querySelector("#forecast-download");
+    downloadButton.addEventListener("click", () => {
+      const referenceDate = referenceSelect.value;
+      if (!referenceDate) return;
+      const csv = forecastDownloadCsv(referenceDate, pointRows, qraRows, outcomeRows);
+      const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `influenza-${prefix}-${referenceDate}.csv`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
 
     function render() {
       const location = locationSelect.value;
       const referenceDate = referenceSelect.value;
+      downloadButton.disabled = !referenceDate;
       const activeModels = selectedModels();
       const traces = [];
       const selectedQra = document.querySelector("#forecast-qra").checked;

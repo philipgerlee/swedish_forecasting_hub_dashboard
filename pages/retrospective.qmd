@@ -18,6 +18,7 @@ Varje prognos har återskapats med den information som var tillgänglig vid resp
 <select id="forecast-reference-date" class="form-select" disabled></select>
 </div>
 </div>
+<button id="forecast-download" type="button" class="btn btn-outline-primary" disabled>Ladda ner data och prognoser (CSV)</button>
 <div class="forecast-model-controls" aria-label="Välj modeller">
 <div class="forecast-model-heading">
 <strong>Prognoser som visas</strong>
@@ -42,5 +43,5 @@ Varje prognos har återskapats med den information som var tillgänglig vid resp
 Den svarta linjen visar det frysta utfallet. Punktmodellernas linjer visar horisont 0–3 från valt prognosdatum. QRA:s median visas som en mörkblå linje och osäkerheten som tre skuggade intervall.
 
 ```{=html}
-<script type="module" src="resources/forecast-view.js?v=20261118-1"></script>
+<script type="module" src="resources/forecast-view.js?v=20261216-1"></script>
 ```
